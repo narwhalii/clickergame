@@ -13,13 +13,13 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 pygame.init()                                  # Start PyGame so we can use it
 screen = pygame.display.set_mode((600, 700))   # Create a 600 by 700 pixel window
-pygame.display.set_caption("Pioneer Clicker")  # Text shown in the window's title bar
+pygame.display.set_caption("REM Clicker")  # Text shown in the window's title bar
 font = pygame.font.Font(None, 48)              # Default font, size 48
 clock = pygame.time.Clock()                    # Controls how fast the loop runs
 
 # Load Pete's picture and the Store logo (the upgrade button).
 # Pete's file is 535 x 466 pixels, too big for the window, so we shrink it.
-click_img = pygame.image.load("pete.png")
+click_img = pygame.image.load("88px-Rem_card.png")
 logo_img = pygame.image.load("Store.png")
 click_img = pygame.transform.scale(click_img, (300, 261))
 
@@ -27,6 +27,7 @@ click_img = pygame.transform.scale(click_img, (300, 261))
 # We use rects to know where to draw images and to detect mouse clicks.
 click_rect = click_img.get_rect(topleft=(150, 30))    # Pete sits near the top
 logo_rect = logo_img.get_rect(topleft=(180, 540))     # Logo sits below the text
+prestige_rect = pygame.Rect(150, 610, 300, 50)        # Prestige button appears at 1000 points
 
 # === GAME VARIABLES ===
 score = 0     # How many points the player has earned
@@ -56,6 +57,13 @@ while running:
                 ppc = ppc + 1                # Each click is now worth one more point
                 cost = int(cost * 1.5)       # NEW: next upgrade costs 50 percent more
 
+            # NEW: Prestige button (permanent upgrade)
+            if prestige_rect.collidepoint(event.pos):
+                if score >= 1000:
+                    score = 0
+                    ppc = ppc + 5
+                    cost = 100
+
     # --- Draw everything to the screen ---
     # Always fill the background first, otherwise old frames stay visible.
     screen.fill((255, 255, 255))             # White. Colors are (Red, Green, Blue).
@@ -72,6 +80,11 @@ while running:
     # Only show the logo (the upgrade button) when the player can afford it.
     if score >= cost:                                               # NEW
         screen.blit(logo_img, logo_rect)                            # CHANGED: indented
+
+    # NEW: Show the prestige button if the player has enough score
+    if score >= 1000:
+        pygame.draw.rect(screen, (0, 255, 0), prestige_rect)    # Draw the button (green)
+        screen.blit(font.render("Prestige", True, (0, 0, 0)), (230, 620))  # Button text
 
     # Tell PyGame to actually show everything we just drew this frame.
     pygame.display.flip()
